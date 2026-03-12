@@ -1,0 +1,22 @@
+{
+  "name": "aivision",
+  "version": "1.0.0",
+  "description": "AI Alert Vision - Real-time Drowsiness Detection System",
+  "main": "backend/app.py",
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "backend": "cd backend && python app.py",
+    "frontend": "cd frontend && npm start",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\""
+  },
+  "keywords": [
+    "drowsiness",
+    "detection",
+    "face",
+    "tracking",
+    "ai",
+    "computer-vision"
+  ],
+  "author": "AI Vision Team",
+  "license": "MIT"
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Alert Vision - Drowsiness Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            position: relative;
+            aspect-ratio: 4/3;
+        }
+        
+        #videoStream {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.5em;
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+        
+        .stat-card.alert {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 87, 108, 0.4);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.active {
+            background: #00f2fe;
+        }
+        
+        .status-indicator.inactive {
+            background: #ccc;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            color: #333;
+        }
+        
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚨 AI Alert Vision</h1>
+            <p>Real-time Drowsiness Detection System</p>
+        </div>
+        
+        <div class="content">
+            <div class="video-container">
+                <img id="videoStream" src="/video_feed" alt="Video Stream">
+                <div class="loading">Loading...</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card success">
+                    <div class="stat-label">Face Detection</div>
+                    <div class="stat-value">
+                        <span class="status-indicator" id="faceIndicator"></span>
+                        <span id="faceStatus">Waiting</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Confidence</div>
+                    <div class="stat-value" id="confidence">0%</div>
+                </div>
+                <div class="stat-card alert">
+                    <div class="stat-label">Drowsiness Alerts</div>
+                    <div class="stat-value" id="alertCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">FPS</div>
+                    <div class="stat-value" id="fps">0</div>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-primary" onclick="startMonitoring()">▶ Start Monitoring</button>
+                <button class="btn-danger" onclick="resetAlerts()">🔄 Reset Alerts</button>
+            </div>
+            
+            <div class="info-box">
+                <h4>ℹ️ How it works</h4>
+                <p>This system uses AI to detect your face and monitor for signs of drowsiness including eye closure and yawning. When drowsiness is detected, an alert is triggered to keep you safe.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let monitoringActive = true;
+        
+        async function updateStats() {
+            if (!monitoringActive) return;
+            
+            try {
+                const response = await fetch('/stats');
+                const stats = await response.json();
+                
+                // Update display
+                document.getElementById('confidence').textContent = stats.confidence + '%';
+                document.getElementById('alertCount').textContent = stats.alert_count;
+                document.getElementById('fps').textContent = stats.fps;
+                
+                // Update face detection status
+                const faceIndicator = document.getElementById('faceIndicator');
+                const faceStatus = document.getElementById('faceStatus');
+                
+                if (stats.face_detected) {
+                    faceIndicator.className = 'status-indicator active';
+                    faceStatus.textContent = 'Detected';
+                } else {
+                    faceIndicator.className = 'status-indicator inactive';
+                    faceStatus.textContent = 'No Face';
+                }
+                
+                // Check for drowsiness alert
+                if (stats.drowsiness_detected) {
+                    playAlertSound();
+                }
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+        
+        function startMonitoring() {
+            monitoringActive = true;
+            alert('Monitoring started! Keep your eyes on the camera.');
+        }
+        
+        async function resetAlerts() {
+            try {
+                const response = await fetch('/reset_alerts', { method: 'POST' });
+                const result = await response.json();
+                if (result.status === 'success') {
+                    document.getElementById('alertCount').textContent = '0';
+                    alert('Alerts have been reset!');
+                }
+            } catch (error) {
+                console.error('Error resetting alerts:', error);
+            }
+        }
+        
+        function playAlertSound() {
+            // Create a simple beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 1000;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        // Update stats every 500ms
+        setInterval(updateStats, 500);
+        
+        // Initial update
+        updateStats();
+    </script>
+</body>
+</html>

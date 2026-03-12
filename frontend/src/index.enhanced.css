@@ -1,0 +1,129 @@
+/* Enhanced Global Styles with React 19 Optimization */
+
+:root {
+  --primary-gradient: linear-gradient(135deg, #22ff7b 0%, #00d9ff 100%);
+  --danger-gradient: linear-gradient(135deg, #ff2e6d 0%, #bf1b58 100%);
+  --success-color: #22ff7b;
+  --warning-color: #f59e0b;
+  --dark-bg: #000000;
+  --secondary-bg: #05070a;
+  --accent-blue: #22ff7b;
+  --text-light: #e6fffa;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #000 0%, #05070a 100%);
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+body,
+html,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Focus visible styles for accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Smooth scrolling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(34, 255, 123, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 255, 123, 0.4);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 255, 123, 0.6);
+}
+
+/* Button baseline styles */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* Loading animation */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading {
+  animation: spin 1s linear infinite;
+}
+
+/* Performance optimizations for React 19 */
+@supports (contain: layout) {
+  .optimize-render {
+    contain: layout style paint;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dark mode is default, but support light mode preferences */
+@media (prefers-color-scheme: light) {
+  body {
+    background: #f3f4f6;
+    color: #1f2937;
+  }
+}
+
+/* Better touch targets for mobile */
+@media (max-width: 600px) {
+  button,
+  a {
+    min-height: 48px;
+    min-width: 48px;
+  }
+}

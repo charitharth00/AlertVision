@@ -1,0 +1,262 @@
+/* App styles with React 19 enhancements */
+
+:root {
+  --primary-gradient: linear-gradient(135deg, #22ff7b 0%, #00d9ff 100%);
+  --danger-gradient: linear-gradient(135deg, #ff2e6d 0%, #bf1b58 100%);
+  --success-color: #22ff7b;
+  --warning-color: #f59e0b;
+  --dark-bg: #000000;
+  --secondary-bg: #05070a;
+  --accent-blue: #22ff7b;
+  --text-light: #e6fffa;
+  --text-muted: rgba(230, 255, 250, 0.75);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --grid-color: rgba(34, 255, 123, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 20% 20%, rgba(34, 255, 123, 0.25), transparent 55%),
+    linear-gradient(145deg, #000 0%, #05070a 40%, #0a0d15 100%);
+  overflow: hidden;
+  color: var(--text-light);
+  position: relative;
+}
+
+/* Cyber grid overlay (subtle, non-invasive) */
+.App::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34, 255, 123, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 255, 123, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.6;
+  mix-blend-mode: overlay;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -300% 0;
+  }
+  100% {
+    background-position: 300% 0;
+  }
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(15, 18, 25, 0.75);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  font-size: 1.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.brand-text h1 {
+  font-size: 1.4rem;
+  margin: 0;
+  letter-spacing: 0.6px;
+}
+
+.brand-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: rgba(229, 231, 255, 0.75);
+}
+
+.header-status {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  transition: var(--transition);
+}
+
+.status-chip.success {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #a7f3d0;
+}
+
+.status-chip.danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #fecaca;
+}
+
+.status-chip.neutral {
+  background: rgba(148, 163, 184, 0.15);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+}
+
+.header-stop-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(237, 73, 86, 0.15);
+  color: #fee2e2;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  font-size: 0.85rem;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-stop-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  transform: translateY(-1px);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.main-content.driving {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+  flex: 1;
+  padding: 24px;
+  max-width: 1300px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.video-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stats-panel-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.app-footer {
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: rgba(229, 231, 255, 0.65);
+  background: rgba(15, 18, 25, 0.75);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.footer-spacer {
+  opacity: 0.45;
+}
+
+@media (max-width: 1024px) {
+  .main-content.driving {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .app-header {
+    padding: 14px 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content.driving {
+    padding: 14px;
+  }
+}
+
+.stop-driving-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--danger-gradient);
+  color: white;
+  border: none;
+  padding: 14px 40px;
+  font-size: 0.95em;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 8px 25px rgba(220, 38, 38, 0.4);
+  z-index: 100;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  overflow: hidden;
+  position: relative;
+  font-family: inherit;
+  backdrop-filter: blur(10px);
+}
+
+.stop-driving-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(220, 38, 38, 0.6);
+}
+
+.stop-driving-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+.stop-driving-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
